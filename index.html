@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="format-detection" content="telephone=no">
+<title>Toli</title>
+<style>html,body{background:#17122b;height:100%;margin:0;overflow:hidden}#app{position:fixed;inset:0;overflow:hidden}:is(html,body,noscript)>.oops{z-index:99;box-sizing:border-box;padding:24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));color:#fff8ea;background:#17122b;flex-direction:column;justify-content:flex-end;gap:18px;font:700 20px/1.3 Barlow Condensed,system-ui,sans-serif;display:flex;position:fixed;inset:0;overflow:auto}:is(html,body,noscript)>.oops h1{margin:0;font-size:min(34vw,34vh,220px);font-weight:800;line-height:.8}:is(html,body,noscript)>.oops p{margin:0;font-size:24px}:is(html,body,noscript)>.oops button{color:#17122b;min-height:72px;font:inherit;touch-action:manipulation;background:#ffe14d;border:0;border-bottom:8px solid #a8862a;border-radius:16px;font-size:30px;font-weight:800}:is(html,body,noscript)>.oops button:active{border-bottom-width:2px;margin-top:6px}</style>
+<script>
+/* Plain old script, so that it works even when nothing else loads: whatever breaks, one friendly button and never a blank page. */
+(function () {
+  var KEY = 'toli.falls', SOON = 60000, shown = false;
+
+  function read() {
+    try {
+      var last = JSON.parse(sessionStorage.getItem(KEY));
+      return last && Date.now() - last.at < SOON ? last.n : 0;
+    } catch (e) { return 0; }
+  }
+
+  function make(tag, text) {
+    var el = document.createElement(tag);
+    el.textContent = text;
+    return el;
+  }
+
+  /** How often it broke in the last minute. From the second time on, the app opens on its first page. */
+  window.toliFalls = read();
+
+  window.toliOops = function (error) {
+    console.error(error);
+    if (shown) return;
+    shown = true;
+    var falls = read() + 1;
+    try { sessionStorage.setItem(KEY, JSON.stringify({ n: falls, at: Date.now() })); } catch (e) { /* Private mode. */ }
+    try { if (window.toliHalt) window.toliHalt(); } catch (e) { /* It is broken anyway. */ }
+    var page = make('div', '');
+    page.className = 'oops';
+    page.setAttribute('role', 'alert');
+    var go = make('button', falls > 1 ? 'Home' : 'Back to the game');
+    go.type = 'button';
+    go.onclick = function () { go.textContent = 'Hold on…'; location.reload(); };
+    page.appendChild(make('h1', 'Oops!'));
+    page.appendChild(make('p', falls > 2 ? 'Still stuck? Check your internet.' : 'Something slipped. Your place is safe.'));
+    page.appendChild(go);
+    (document.body || document.documentElement).appendChild(page);
+  };
+
+  /** Notices and refusals by the browser or the network: nothing on the page is broken. Until the app stands (toliHalt),
+      a file that did not come is the app itself, and there is nobody else to say so. */
+  function harmless(message, error) {
+    return /ResizeObserver loop|^Script error/i.test(message)
+      || (!!window.toliHalt && /Failed to fetch|Load failed|NetworkError|Importing a module script failed/i.test(message))
+      || (typeof DOMException === 'function' && error instanceof DOMException);
+  }
+
+  window.addEventListener('error', function (e) {
+    var tag = e.target && e.target.tagName;
+    if (tag) { if (tag === 'SCRIPT') window.toliOops(new Error('A part of the app could not be loaded')); return; }
+    if (/^\w+-extension:/.test(e.filename || '') || harmless(e.message || '', null)) return;
+    window.toliOops(e.error || e.message);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var message = String(e.reason && e.reason.message || e.reason);
+    if (!harmless(message, e.reason)) window.toliOops(e.reason);
+  });
+})();
+</script>
+  <script type="module" crossorigin src="./assets/index-CXcQBajQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DM8oPkNw.css">
+  <meta name="description" content="Party games for 1 to 12 phones. Nothing to install.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Toli">
+  <meta property="og:title" content="Toli">
+  <meta property="og:description" content="Party games for 1 to 12 phones. Nothing to install.">
+  <meta property="og:image" content="https://subcinctus.github.io/toli/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://subcinctus.github.io/toli/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#17122B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-startup-image" href="./splash/375x667@2.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/414x736@3.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/375x812@3.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/414x896@2.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/414x896@3.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/390x844@3.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/393x852@3.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/402x874@3.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/420x912@3.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/428x926@3.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/430x932@3.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="./splash/440x956@3.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p class="oops">Turn on JavaScript in your browser to play.</p></noscript>
+</body>
+</html>

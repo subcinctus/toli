@@ -1,0 +1,1 @@
+function e(e,t,n){return e===n?Math.max(1,t):e!==``&&e===function(e){let t=Date.parse(`${e}T00:00:00Z`);return Number.isNaN(t)?``:new Date(t-864e5).toISOString().slice(0,10)}(n)?t+1:1}export{e as t};

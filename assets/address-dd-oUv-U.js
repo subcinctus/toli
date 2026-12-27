@@ -1,0 +1,1 @@
+function e(e=location.href,t=`https://subcinctus.github.io/toli/`){return t||(/^https?:/.test(e)?e.split(/[?#]/)[0]:``)}export{e as t};

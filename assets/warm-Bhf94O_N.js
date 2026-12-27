@@ -1,0 +1,1 @@
+var e=7e3,t=new Set,n=null,r=()=>0;function i(e){t.add(e)}var a=()=>t;function o(e,t=()=>0){n=e,r=t}var s=()=>r();function c(){return n?n().catch(e=>{console.error(`The shaders could not be warmed:`,e)}):null}export{s as a,o as i,i as n,c as o,a as r,e as t};
